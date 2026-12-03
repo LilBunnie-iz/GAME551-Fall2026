@@ -82,9 +82,8 @@ button { font-family: var(--font); letter-spacing: 1px; cursor: pointer; border:
 #qcard.pop { animation: pop .5s cubic-bezier(.2, 1.6, .4, 1); }
 #answers { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4vh 1.2vw; }
 .ans { position: relative; display: flex; align-items: center; gap: 12px; text-align: left; padding: 1.4vh 14px; font-size: clamp(16px, 1.9vw, 28px); font-weight: bold; border-radius: 16px; background: linear-gradient(#5a2db0, #3b1a78); color: #fff; border: 4px solid rgba(255, 255, 255, .4); min-height: 8vh; }
-.ans .letter { font-family: var(--font); font-size: 1.1em; width: 1.9em; height: 1.9em; line-height: 1.9em; text-align: center; border-radius: 50%; background: var(--yellow); color: #25093f; flex: 0 0 auto; }
-.ans .keys { position: absolute; right: 10px; top: 4px; font-size: 12px; opacity: .9; }
-.ans .keys b:first-child { color: var(--p1); } .ans .keys b:last-child { color: var(--p2); }
+.ans .letter { font-family: var(--font); font-size: 1.1em; min-width: 2.8em; height: 1.9em; line-height: 1.9em; padding: 0 .3em; text-align: center; border-radius: 999px; background: var(--yellow); color: #25093f; flex: 0 0 auto; }
+.ans .letter b:first-child { color: var(--p1); } .ans .letter b:last-child { color: var(--p2); }
 .ans .chips { position: absolute; right: 10px; bottom: 5px; display: flex; gap: 4px; }
 .ans .chip { font-size: 12px; font-family: var(--font); padding: 2px 8px; border-radius: 999px; }
 .ans.hidden { visibility: hidden; }
@@ -727,7 +726,7 @@ async function askQuestion([cat, text, right, wrongs], n, id) {
   const ans = $('#answers'); ans.innerHTML = '';
   options.forEach((o, i) => {
     const b = document.createElement('div'); b.className = 'ans hidden';
-    b.innerHTML = `<span class="letter">${'ABCD'[i]}</span><span>${o}</span><span class="keys"><b>${PLAYER_KEYS[0][i].toUpperCase()}</b> / <b>${PLAYER_KEYS[1][i].toUpperCase()}</b></span><span class="chips"></span>`;
+    b.innerHTML = `<span class="letter"><b>${PLAYER_KEYS[0][i].toUpperCase()}</b>/<b>${PLAYER_KEYS[1][i].toUpperCase()}</b></span><span>${o}</span><span class="chips"></span>`;
     ans.appendChild(b);
   });
   G.phase = 'reading'; flash = .5; flashColor = '#2de2e6';
