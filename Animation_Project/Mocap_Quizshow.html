@@ -263,6 +263,22 @@ const HOST_WRONG = ['Ooh, so close!', 'Not quite, my friend.', 'Sorry, that’s 
 
 /* ============================== AUDIO ============================== */
 let actx;
+const bgm = new Audio('../maksymmalko-game-game-music-581017.mp3');
+bgm.loop = true;
+bgm.volume = 0.5;
+let musicStarted = false;
+function playMusic() {
+  const playback = bgm.play();
+  playback?.catch((error) => { console.warn('background music playback failed', error); toast('Background music could not be played.'); });
+}
+function startMusic() {
+  musicStarted = true;
+  bgm.currentTime = 0;
+  playMusic();
+}
+function pauseMusic() { if (musicStarted) bgm.pause(); }
+function resumeMusic() { if (musicStarted) playMusic(); }
+function stopMusic() { musicStarted = false; bgm.pause(); bgm.currentTime = 0; }
 function beep(freq, dur = .15, type = 'square', vol = .08, when = 0) {
   try {
     actx ||= new (window.AudioContext || window.webkitAudioContext)();
@@ -272,22 +288,6 @@ function beep(freq, dur = .15, type = 'square', vol = .08, when = 0) {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
     o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur);
   } catch {}
-  // Quizshow Music
-  const bgm = new Audio('maksymmalko-game-game-music-581017.mp3');
-  bgm.loop = true;
-  bgm.volume = 0.5;
-  {
-    bgm.play();
-  }
-  function pauseMusic() {
-  bgm.pause();
-}
-
-function stopMusic() {
-  bgm.pause();
-  bgm.currentTime = 0; // Resets the track back to the beginning
-}
-  
 }
 const sfx = {
   lock: () => beep(660, .1, 'triangle', .1),
@@ -693,6 +693,7 @@ async function runShow() {
   setMode(hostVrm(), 'talk');
   await speak(pickOne(HOST_INTRO)); if (!alive(id)) return;
   setMode(hostVrm(), 'idle');
+  startMusic();
   const qs = shuffle([...QUESTIONS]).slice(0, ROUNDS);
   for (let i = 0; i < qs.length; i++) { await askQuestion(qs[i], i, id); if (!alive(id)) return; }
   finale(id);
@@ -804,11 +805,13 @@ function togglePause() {
     G.pauseStarted = performance.now();
     pauseableSleeps.forEach((job) => job.pause());
     speechSynthesis?.pause();
+    pauseMusic();
   } else {
     if (G.phase === 'answer') G.qStart += performance.now() - G.pauseStarted;
     G.pauseStarted = 0;
     pauseableSleeps.forEach((job) => job.resume());
     speechSynthesis?.resume();
+    resumeMusic();
   }
   $('#pauseBtn').textContent = gamePaused ? '▶ Resume (P)' : '⏸ Pause (P)';
   $('#pauseBtn').setAttribute('aria-pressed', String(gamePaused));
@@ -826,7 +829,7 @@ $('#startBtn').onclick = async () => {
   } else if (mocap.on) stopMocap();
   runShow();
 };
-$('#againBtn').onclick = () => { G.run++; speechSynthesis?.cancel(); G.phase = 'idle'; hideSay(); showSelect(); };
+$('#againBtn').onclick = () => { G.run++; speechSynthesis?.cancel(); stopMusic(); G.phase = 'idle'; hideSay(); showSelect(); };
 
 /* ============================== MAIN LOOP ============================== */
 const clock = new THREE.Clock();
