@@ -752,7 +752,7 @@ function finale(id) {
 }
 
 function toggleVoice() { G.voice = !G.voice; $('#voiceBtn').textContent = `🔊 Voice: ${G.voice ? 'ON' : 'OFF'}`; if (!G.voice) speechSynthesis?.cancel(); }
-function toggleMirror() { mocap.mirror = !mocap.mirror; $('#mirrorBtn').textContent = `↔ Mirror: ${mocap.mirror ? 'ON' : 'OFF'}`; }
+function togglePause() { mocap.pause = !mocap.pause; $('#pauseBtn').textContent = `↔ Pause: ${mocap.pause ? 'ON' : 'OFF'}`; }
 $('#voiceBtn').onclick = toggleVoice; $('#mirrorBtn').onclick = toggleMirror;
 $('#resetPick').onclick = resetPicks;
 $('#nameP1').oninput = $('#nameP2').oninput = refreshSelect;
