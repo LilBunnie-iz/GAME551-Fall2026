@@ -274,7 +274,10 @@ function beep(freq, dur = .15, type = 'square', vol = .08, when = 0) {
   } catch {}
   const music = new Audio('maksymmalko-game-game-music-581017.mp3');
   music.loop = true;
-  music.play();
+  {
+    music.play();
+  }
+  
 }
 const sfx = {
   lock: () => beep(660, .1, 'triangle', .1),
