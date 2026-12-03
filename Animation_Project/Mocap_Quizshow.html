@@ -160,7 +160,7 @@ button { font-family: var(--font); letter-spacing: 1px; cursor: pointer; border:
       <div id="timer"><div id="timerFill"></div></div>
       <div id="tools">
         <button class="btn small" id="voiceBtn">🔊 Voice: ON</button>
-        <button class="btn small" id="mirrorBtn">↔ Mirror: ON</button>
+        <button class="btn small" id="pauseBtn" aria-pressed="false">⏸ Pause (P)</button>
       </div>
     </div>
     <div id="qcard"></div>
@@ -188,7 +188,31 @@ import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 
 const $ = (s) => document.querySelector(s);
 const V3 = THREE.Vector3, Q = THREE.Quaternion;
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let gamePaused = false;
+const pauseableSleeps = new Set();
+function sleep(ms) {
+  return new Promise((resolve) => {
+    let remaining = ms, startedAt = 0, timer = null;
+    const finish = () => { pauseableSleeps.delete(job); resolve(); };
+    const schedule = () => {
+      if (gamePaused) return;
+      startedAt = performance.now();
+      timer = setTimeout(finish, remaining);
+    };
+    const job = {
+      pause() {
+        if (timer === null) return;
+        clearTimeout(timer); timer = null;
+        remaining = Math.max(0, remaining - (performance.now() - startedAt));
+      },
+      resume() {
+        if (remaining <= 0) finish();
+        else schedule();
+      },
+    };
+    pauseableSleeps.add(job); schedule();
+  });
+}
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -605,7 +629,7 @@ function show(id) {
 
 /* ============================== GAME ============================== */
 const gameSlots = [];
-const G = { players: [], host: null, phase: 'idle', run: 0, voice: true, qStart: 0, resolveAnswers: null };
+const G = { players: [], host: null, phase: 'idle', run: 0, voice: true, qStart: 0, pauseStarted: 0, resolveAnswers: null };
 const hostVrm = () => vrms[G.host];
 const alive = (id) => id === G.run;
 
@@ -617,9 +641,9 @@ function speak(text) {
   if (!(G.voice && 'speechSynthesis' in window)) { st.speaking = true; return sleep(readMs).then(() => { st.speaking = false; }); }
   return new Promise((res) => {
     const u = new SpeechSynthesisUtterance(text); u.rate = 1.05; u.pitch = 1.1;
-    let done = false; const end = () => { if (done) return; done = true; st.speaking = false; res(); };
+    let done = false; const end = () => { if (done) return; done = true; st.speaking = false; sleep(0).then(res); };
     u.onstart = () => (st.speaking = true); u.onend = end; u.onerror = end;
-    speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(end, readMs + 6000);
+    speechSynthesis.cancel(); speechSynthesis.speak(u); sleep(readMs + 6000).then(end);
   });
 }
 
@@ -642,6 +666,10 @@ function setupGame() {
 
 async function runShow() {
   const id = ++G.run;
+  gamePaused = false;
+  $('#pauseBtn').textContent = '⏸ Pause (P)';
+  $('#pauseBtn').setAttribute('aria-pressed', 'false');
+  G.phase = 'intro';
   setupGame(); show('game');
   $('#hostMode').textContent = mocap.on ? '● LIVE MOCAP' : 'AUTO HOST';
   sfx.start(); flash = 1; flashColor = '#ffd23f';
@@ -679,6 +707,7 @@ async function askQuestion([cat, text, right, wrongs], n, id) {
     G.resolveAnswers = resolve;
     const iv = setInterval(() => {
       if (!alive(id) || G.phase !== 'answer') { clearInterval(iv); resolve(); return; }
+      if (gamePaused) return;
       const left = ANSWER_TIME - (performance.now() - G.qStart) / 1000;
       $('#timerFill').style.transform = `scaleX(${clamp(left / ANSWER_TIME, 0, 1)})`;
       if (left <= 5 && Math.abs(left - Math.round(left)) < .03) sfx.tick();
@@ -725,7 +754,7 @@ function floatText(x, y, text, color) {
 
 function lockAnswer(pi, choice) {
   const p = G.players[pi];
-  if (G.phase !== 'answer' || p.answer != null) return;
+  if (gamePaused || G.phase !== 'answer' || p.answer != null) return;
   p.answer = choice; p.time = (performance.now() - G.qStart) / 1000;
   p.pod.classList.add('locked'); const st = p.pod.querySelector('.status'); st.textContent = 'LOCKED IN!'; st.classList.add('show');
   setMode(vrms[p.idx], 'lock'); sfx.lock();
@@ -735,7 +764,7 @@ addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
   const k = e.key.toLowerCase();
   if ($('#select').classList.contains('on')) { if (['1', '2', '3'].includes(k)) pick(+k - 1); return; }
-  if (k === 'm') { toggleMirror(); return; }
+  if (k === 'p') { togglePause(); return; }
   G.players.forEach((p, pi) => { const c = p.keys.indexOf(k); if (c >= 0) lockAnswer(pi, c); });
 });
 
@@ -752,8 +781,23 @@ function finale(id) {
 }
 
 function toggleVoice() { G.voice = !G.voice; $('#voiceBtn').textContent = `🔊 Voice: ${G.voice ? 'ON' : 'OFF'}`; if (!G.voice) speechSynthesis?.cancel(); }
-function toggleMirror() { mocap.mirror = !mocap.mirror; $('#mirrorBtn').textContent = `↔ Mirror: ${mocap.mirror ? 'ON' : 'OFF'}`; }
-$('#voiceBtn').onclick = toggleVoice; $('#mirrorBtn').onclick = toggleMirror;
+function togglePause() {
+  if (!$('#game').classList.contains('on') || G.phase === 'final') return;
+  gamePaused = !gamePaused;
+  if (gamePaused) {
+    G.pauseStarted = performance.now();
+    pauseableSleeps.forEach((job) => job.pause());
+    speechSynthesis?.pause();
+  } else {
+    if (G.phase === 'answer') G.qStart += performance.now() - G.pauseStarted;
+    G.pauseStarted = 0;
+    pauseableSleeps.forEach((job) => job.resume());
+    speechSynthesis?.resume();
+  }
+  $('#pauseBtn').textContent = gamePaused ? '▶ Resume (P)' : '⏸ Pause (P)';
+  $('#pauseBtn').setAttribute('aria-pressed', String(gamePaused));
+}
+$('#voiceBtn').onclick = toggleVoice; $('#pauseBtn').onclick = togglePause;
 $('#resetPick').onclick = resetPicks;
 $('#nameP1').oninput = $('#nameP2').oninput = refreshSelect;
 $('#startBtn').onclick = async () => {
@@ -792,10 +836,12 @@ function updateVrm(vrm, dt, isHost) {
 function render() {
   requestAnimationFrame(render);
   const dt = Math.min(clock.getDelta(), .05);
-  mocapPoll();
-  drawBackground(clock.elapsedTime); drawFX();
+  if (!gamePaused) {
+    mocapPoll();
+    drawBackground(clock.elapsedTime); drawFX();
+  }
   const host = gameSlots[0]?.vrm;
-  for (const vrm of vrms) if (vrm) updateVrm(vrm, dt, vrm === host && $('#game').classList.contains('on'));
+  if (!gamePaused) for (const vrm of vrms) if (vrm) updateVrm(vrm, dt, vrm === host && $('#game').classList.contains('on'));
   renderer.clear();
   renderer.setScissorTest(true);
   for (const s of slots) {
