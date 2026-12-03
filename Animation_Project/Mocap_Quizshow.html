@@ -17,7 +17,7 @@ $S ('')
 </script>
 <style>
 :root {
-  --pink: #ff0066; --yellow: #ffd23f; --cyan: #2de2e6; --purple: #3b1a78; --deep: #12062e;
+  --pink: #ff2c80; --yellow: #ffd23f; --cyan: #2de2e6; --purple: #3b1a78; --deep: #12062e;
   --p1: #ff4d6d; --p2: #3fa9ff; --ok: #34d17a; --bad: #ff4757;
   --font: "Impact", "Haettenschweiler", "Arial Narrow Bold", "Trebuchet MS", sans-serif;
   --body: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
@@ -272,6 +272,9 @@ function beep(freq, dur = .15, type = 'square', vol = .08, when = 0) {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
     o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur);
   } catch {}
+  const music = new Audio('maksymmalko-game-game-music-581017.mp3');
+  music.loop = true;
+  music.play();
 }
 const sfx = {
   lock: () => beep(660, .1, 'triangle', .1),
