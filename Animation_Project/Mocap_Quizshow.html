@@ -279,7 +279,7 @@ function startMusic() {
 function pauseMusic() { if (musicStarted) bgm.pause(); }
 function resumeMusic() { if (musicStarted) playMusic(); }
 function stopMusic() { musicStarted = false; bgm.pause(); bgm.currentTime = 0; }
-function beep(freq, dur = .15, type = 'square', vol = .08, when = 0) {
+function beep(freq, dur = .15, type = 'square', vol = .03, when = 0) {
   try {
     actx ||= new (window.AudioContext || window.webkitAudioContext)();
     const o = actx.createOscillator(), g = actx.createGain();
@@ -290,9 +290,9 @@ function beep(freq, dur = .15, type = 'square', vol = .08, when = 0) {
   } catch {}
 }
 const sfx = {
-  lock: () => beep(660, .1, 'triangle', .1),
+  lock: () => beep(660, .1, 'triangle', .03),
   tick: () => beep(900, .05, 'square', .03),
-  ok: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, .18, 'triangle', .1, i * .08)),
+  ok: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, .18, 'triangle', .3, i * .08)),
   bad: () => { beep(220, .25, 'sawtooth', .08); beep(150, .35, 'sawtooth', .08, .18); },
   start: () => [392, 523, 659, 784].forEach((f, i) => beep(f, .2, 'square', .06, i * .1)),
 };
