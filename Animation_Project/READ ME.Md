@@ -1,7 +1,7 @@
-[Project title]
-Author: [Your name]
-Course: [Course name]
-Date: [Submission date]
+[Mocap_Quizshow]
+Author: [Lily Meadows]
+Course: [AME 551: Designing Extended-Reality Exp]
+Date: [December 2, 2026]
 Project overview
 [Explain what you created, who it is for, and what it does.]
 Start here
@@ -28,7 +28,7 @@ remaining issues.]
 What I learned
 [Reflect on what you learned and what you would improve.]
 Files and folders
-`README.md`: Project overview and instructions.
+`READ ME.md`: Project overview and instructions.
 `docs/`: Supporting documentation.
 `images/`: Screenshots and other images.
 [Adjust this list to match your actual project.]

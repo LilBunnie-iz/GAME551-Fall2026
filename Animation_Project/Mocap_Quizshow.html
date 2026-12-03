@@ -651,12 +651,31 @@ const alive = (id) => id === G.run;
 
 function say(text) { const b = $('#host-say'); b.textContent = text; b.classList.add('show'); }
 function hideSay() { $('#host-say').classList.remove('show'); }
+const FEMALE_VOICE_NAMES = /\b(?:female|zira|aria|jenny|samantha|victoria|karen|susan|hazel|joanna|kendra|kimberly|amy|emma|ava|allison|sarah|olivia|tessa|moira|fiona|salli|linda|ana|nicole|ivy|ruth|zoe)\b/i;
+let femaleVoiceWarningShown = false;
+function getFemaleVoice() {
+  const voices = speechSynthesis.getVoices();
+  const femaleVoices = voices.filter((voice) =>
+    String(voice.gender || '').toLowerCase() === 'female' ||
+    FEMALE_VOICE_NAMES.test(`${voice.name} ${voice.voiceURI}`)
+  );
+  const defaultLang = (voices.find((voice) => voice.default)?.lang || navigator.language || '').split('-')[0];
+  return femaleVoices.find((voice) => voice.lang?.split('-')[0] === defaultLang) || femaleVoices[0];
+}
 function speak(text) {
   say(text);
   const st = hostVrm().scene.userData.st, readMs = 900 + text.length * 55;
   if (!(G.voice && 'speechSynthesis' in window)) { st.speaking = true; return sleep(readMs).then(() => { st.speaking = false; }); }
   return new Promise((res) => {
     const u = new SpeechSynthesisUtterance(text); u.rate = 1.05; u.pitch = 1.1;
+    if (CHARS[G.host].name === 'Anna') {
+      const voice = getFemaleVoice();
+      if (voice) u.voice = voice;
+      else {
+        u.pitch = 1.25;
+        if (!femaleVoiceWarningShown) { toast('No female speech voice is available; using the system voice.'); femaleVoiceWarningShown = true; }
+      }
+    }
     let done = false; const end = () => { if (done) return; done = true; st.speaking = false; sleep(0).then(res); };
     u.onstart = () => (st.speaking = true); u.onend = end; u.onerror = end;
     speechSynthesis.cancel(); speechSynthesis.speak(u); sleep(readMs + 6000).then(end);
