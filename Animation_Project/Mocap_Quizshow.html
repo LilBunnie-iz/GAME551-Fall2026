@@ -273,18 +273,19 @@ function beep(freq, dur = .15, type = 'square', vol = .08, when = 0) {
     o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur);
   } catch {}
   // Quizshow Music
-  const music = new Audio('maksymmalko-game-game-music-581017.mp3');
-  music.loop = true;
+  const bgm = new Audio('maksymmalko-game-game-music-581017.mp3');
+  bgm.loop = true;
+  bgm.volume = 0.5;
   {
-    music.play();
+    bgm.play();
   }
   function pauseMusic() {
-  music.pause();
+  bgm.pause();
 }
 
 function stopMusic() {
-  music.pause();
-  music.currentTime = 0; // Resets the track back to the beginning
+  bgm.pause();
+  bgm.currentTime = 0; // Resets the track back to the beginning
 }
   
 }
