@@ -59,11 +59,7 @@ What I learned
 [Despite the many challenges I've faced when making this project, I learned about how unexpected topics can surprise you with an idea. I was surprised with how much fun the project turned out to be. It made me open my eyes and think about what type of careers that can benefit from this project, one I learned about recently was for Education Teachers. One thing I want to improve on is programming in JavaScript and giving myself less than two months to think of an idea before it's due. If given more time, I would figure out how the models work and see if there's a way for the motion capture of the model to be smoother in movement.]
 
 
-Files and folders
-`READ ME.md`: Project overview and instructions.
-`docs/`: Supporting documentation.
-
-Other Sources
+Files and other sources
 [alt text](<Animation_Project/Quizshow questions (1).pdf>)
 [alt audio](<maksymmalko-game-game-music-581017.mp3>)
 
