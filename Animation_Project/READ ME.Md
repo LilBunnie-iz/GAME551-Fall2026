@@ -7,7 +7,7 @@ Project overview
 
 
 [Main project](https://lilbunnie-iz.github.io/GAME551-Fall2026/Animation_Project/Mocap_Quizshow.html)
-Demonstration video [[<video controls src="Demonstration_Videomp4.mp4" title="Animation_Project/Demonstration_Video.m4a"></video> **[View the source](Animation_Project/index.html)**]]
+Demonstration video [[<video controls src="https://youtu.be/P1cISjtk9Qw" title="Video Demonstration"></video> **[View the source] (Animation_Project/index.html)**]]
 
 What you need
 [[Computer/Laptop]]
@@ -63,16 +63,9 @@ Files and folders
 `READ ME.md`: Project overview and instructions.
 `docs/`: Supporting documentation.
 
-`images/`: Screenshots and other images.
-![alt text](<Answer keys-1.png>)
-![alt text](<Blaze&Anna.png>)
-![alt text](<Rex.png>)
-![alt text](<2D to Character Models.png>)
-![alt text](<Motion Control Hand Movement.png>)
-![alt text](<Face Reconition.png>)
+Other Sources
+[alt text](<Animation_Project/Quizshow questions (1).pdf>)
+[alt audio](<maksymmalko-game-game-music-581017.mp3>)
 
-[Adjust this list to match your actual project.]
 Credits and sources
 [JavaScript, Adobe Animate, pixabay.com, w3schools,mocap-webCLI and portrait.webcli]
-Check every link and make sure the instructor has permission to access the repository and linked materials.
-Remove template prompts and update the README to match the version you submit.
